@@ -1,0 +1,2154 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#10110f" />
+  <title>BDPU-BIOS — Christmas Edition</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --phosphor: #33ff33;
+      --phosphor-dim: #1b9a27;
+      --case: #c8c2aa;
+      --case-light: #e2ddc8;
+      --case-shadow: #777361;
+      --wood: #5a3423;
+      --wood-light: #805238;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body { min-height: 100%; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+      color: #e8e0c8;
+      font-family: "VT323", "Courier New", monospace;
+      background:
+        radial-gradient(ellipse at 50% 17%, rgba(115, 92, 56, .22), transparent 42%),
+        radial-gradient(ellipse at 50% 100%, rgba(0, 0, 0, .1), #070908 68%),
+        #101310;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: .2;
+      background-image: linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.018) 1px, transparent 1px);
+      background-size: 5px 5px, 5px 5px;
+      mix-blend-mode: screen;
+    }
+
+    .page-shell {
+      width: min(1500px, 100%);
+      margin: 0 auto;
+      padding: 26px clamp(14px, 3vw, 44px) 30px;
+      position: relative;
+    }
+
+    .masthead {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin: 0 auto 22px;
+      max-width: 1250px;
+      color: #b9b29b;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+    }
+
+    .masthead-kicker { font-size: 19px; color: #b7a77b; }
+    .masthead-title {
+      margin: 4px 0 0;
+      font: 10px/1.8 "Press Start 2P", monospace;
+      color: #e1d7b7;
+      text-shadow: 0 2px 0 #000;
+    }
+    .masthead-meta { text-align: right; font-size: 18px; line-height: 1.15; color: #898b79; }
+    .masthead-meta strong { color: #d6c99f; font-weight: normal; }
+
+    .room {
+      position: relative;
+      min-height: 690px;
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 36px 28px 0;
+      isolation: isolate;
+      background:
+        radial-gradient(ellipse at 51% 47%, rgba(255, 200, 109, .09), transparent 47%),
+        linear-gradient(180deg, rgba(31, 35, 28, .93) 0%, rgba(21, 25, 21, .95) 74%, rgba(12, 14, 12, .98) 100%);
+      border: 1px solid rgba(205, 188, 139, .12);
+      box-shadow: 0 25px 80px rgba(0,0,0,.48), inset 0 0 90px rgba(0,0,0,.3);
+      overflow: hidden;
+    }
+
+    .room::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      left: 0; right: 0; top: 0;
+      height: 72%;
+      background:
+        linear-gradient(90deg, transparent 49.85%, rgba(255,255,255,.025) 50%, transparent 50.15%),
+        radial-gradient(ellipse at 50% 0%, rgba(255,255,255,.035), transparent 65%);
+      opacity: .7;
+    }
+
+    .wall-clock {
+      position: absolute;
+      top: 34px;
+      right: 8%;
+      width: 92px;
+      height: 92px;
+      border: 5px solid #4a4b3f;
+      border-radius: 50%;
+      background: #c7bd9e;
+      box-shadow: 0 7px 0 #242720, 0 12px 24px rgba(0,0,0,.3), inset 0 0 0 3px #8a8169;
+      color: #35372c;
+      display: grid;
+      place-items: center;
+      font-size: 13px;
+      transform: rotate(-8deg);
+    }
+    .wall-clock::before { content: "✦"; position: absolute; font-size: 10px; top: 8px; }
+    .wall-clock::after { content: "XII   III   VI   IX"; position: absolute; inset: 0; display: grid; place-items: center; font-size: 8px; letter-spacing: 2px; opacity: .65; }
+
+    .wall-note {
+      position: absolute;
+      top: 62px;
+      left: 7%;
+      width: 170px;
+      padding: 12px 13px 10px;
+      color: #c9bc94;
+      background: rgba(54, 57, 43, .55);
+      border: 1px solid rgba(214, 196, 142, .18);
+      box-shadow: 3px 5px 0 rgba(0,0,0,.2);
+      transform: rotate(-3deg);
+      font-size: 19px;
+      line-height: 1;
+    }
+    .wall-note b { display: block; font-size: 23px; color: #e8dcb5; font-weight: normal; }
+
+    .garland {
+      position: absolute;
+      top: 0;
+      left: 17%;
+      width: 67%;
+      height: 92px;
+      border-top: 0;
+      border-bottom: 2px solid rgba(28, 56, 30, .8);
+      border-radius: 0 0 50% 50%;
+      transform: rotate(1deg);
+      opacity: .8;
+      pointer-events: none;
+    }
+    .garland::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle, #d9b96a 0 3px, transparent 4px) 0 0 / 72px 38px repeat-x;
+      filter: drop-shadow(0 0 5px rgba(246, 207, 113, .55));
+    }
+
+    .snow-layer { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 2; }
+    .snowflake {
+      position: absolute;
+      top: -20px;
+      width: 4px; height: 4px;
+      border-radius: 50%;
+      background: rgba(238, 241, 220, .42);
+      box-shadow: 0 0 5px rgba(255,255,255,.2);
+      animation: snowfall linear infinite;
+    }
+    @keyframes snowfall { to { transform: translate3d(30px, 760px, 0); } }
+
+    .workbench {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: clamp(16px, 2.5vw, 36px);
+      width: 100%;
+      max-width: 1190px;
+      min-height: 500px;
+      margin: 74px auto 0;
+      padding: 0 10px 0;
+    }
+
+    .cup-wrap {
+      flex: 0 0 128px;
+      height: 180px;
+      position: relative;
+      margin-bottom: 38px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .steam {
+      position: absolute;
+      top: -15px;
+      left: 40px;
+      width: 48px;
+      height: 66px;
+      filter: blur(1px);
+      opacity: .7;
+    }
+    .steam i {
+      position: absolute;
+      bottom: 0;
+      width: 11px;
+      height: 45px;
+      border-left: 2px solid rgba(222, 220, 194, .58);
+      border-radius: 50%;
+      animation: steam 3s ease-in-out infinite;
+    }
+    .steam i:nth-child(1) { left: 4px; animation-delay: 0s; }
+    .steam i:nth-child(2) { left: 19px; height: 54px; animation-delay: .7s; }
+    .steam i:nth-child(3) { left: 34px; height: 41px; animation-delay: 1.3s; }
+    @keyframes steam { 0% { transform: translateY(8px) scaleX(.8); opacity: 0; } 35% { opacity: .8; } 100% { transform: translateY(-25px) scaleX(1.5); opacity: 0; } }
+
+    .mug {
+      position: relative;
+      width: 104px;
+      height: 105px;
+      border-radius: 8px 8px 28px 28px;
+      background: linear-gradient(90deg, #c7d0bf 0%, #f2f0dc 19%, #e5e5d2 70%, #aab5a4 100%);
+      border-bottom: 7px solid #a4ad9e;
+      box-shadow: inset -9px 0 12px rgba(0,0,0,.14), inset 6px 0 9px rgba(255,255,255,.65), 0 12px 14px rgba(0,0,0,.3);
+      transform: rotate(-5deg);
+    }
+    .mug::before {
+      content: "";
+      position: absolute;
+      right: -28px;
+      top: 19px;
+      width: 34px;
+      height: 47px;
+      border: 9px solid #c6cebd;
+      border-left: 6px solid #aeb8aa;
+      border-radius: 8px 20px 20px 8px;
+      box-shadow: inset -3px 0 4px rgba(0,0,0,.12);
+    }
+    .mug-rim { position: absolute; top: -4px; left: 2px; right: 2px; height: 13px; border-radius: 50%; background: #7c6954; border: 4px solid #e8e7d2; box-shadow: 0 2px 3px rgba(0,0,0,.2); }
+    .mug-art { position: absolute; top: 20px; left: 22px; width: 60px; height: 66px; }
+    .mug-caption { position: absolute; bottom: 11px; left: 0; right: 0; text-align: center; font-size: 13px; color: #54614e; letter-spacing: .5px; transform: rotate(0deg); }
+
+    .monitor {
+      flex: 0 1 800px;
+      width: min(69vw, 800px);
+      min-width: 0;
+      position: relative;
+      padding: 24px 25px 25px;
+      border-radius: 34px 34px 25px 25px / 27px 27px 22px 22px;
+      background: linear-gradient(135deg, #e6dfc9 0%, #c9c2ab 30%, #aaa58f 72%, #d7d0b9 100%);
+      box-shadow: 0 18px 0 #696757, 0 29px 35px rgba(0,0,0,.48), inset 0 4px 4px rgba(255,255,255,.72), inset 0 -5px 8px rgba(0,0,0,.25);
+      transform: perspective(1100px) rotateY(-1deg);
+    }
+    .monitor::before {
+      content: "";
+      position: absolute;
+      inset: 7px 9px auto;
+      height: 9px;
+      border-radius: 20px;
+      background: rgba(255,255,255,.25);
+      filter: blur(1px);
+    }
+    .monitor-brand {
+      position: absolute;
+      bottom: 9px;
+      left: 0; right: 0;
+      text-align: center;
+      color: #777360;
+      font-size: 15px;
+      letter-spacing: 5px;
+      text-shadow: 0 1px rgba(255,255,255,.55);
+    }
+    .monitor-brand span { font-size: 9px; letter-spacing: 1px; margin-left: 5px; }
+    .monitor-controls {
+      position: absolute;
+      right: 32px;
+      bottom: 13px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .monitor-dot { width: 5px; height: 5px; border-radius: 50%; background: #777563; box-shadow: inset 0 1px 1px rgba(0,0,0,.5); }
+    .monitor-led { width: 6px; height: 6px; border-radius: 50%; background: #4b4d3a; box-shadow: 0 0 0 2px #8e8a76; }
+    .monitor-led.active { background: #7dff62; box-shadow: 0 0 8px 2px rgba(100,255,70,.85); }
+
+    .screen-frame {
+      position: relative;
+      padding: 15px;
+      border-radius: 26px 26px 19px 19px / 20px 20px 17px 17px;
+      background: linear-gradient(145deg, #777564, #37392f 38%, #252820 72%, #656351);
+      box-shadow: inset 0 4px 8px rgba(0,0,0,.7), inset 0 -2px 3px rgba(255,255,255,.2), 0 1px 1px rgba(255,255,255,.45);
+    }
+    .screen {
+      position: relative;
+      aspect-ratio: 1.43 / 1;
+      width: 100%;
+      min-height: 360px;
+      overflow: hidden;
+      isolation: isolate;
+      border-radius: 48px / 34px;
+      background: #020702;
+      box-shadow: inset 0 0 22px 8px rgba(0,0,0,.95), 0 0 2px #111;
+      color: var(--phosphor);
+      text-shadow: 0 0 5px rgba(51,255,51,.65), 0 0 12px rgba(51,255,51,.18);
+      font-family: "VT323", "Courier New", monospace;
+    }
+    .screen::before {
+      content: "";
+      position: absolute;
+      z-index: 20;
+      inset: 0;
+      pointer-events: none;
+      background: repeating-linear-gradient(to bottom, rgba(0,0,0,0) 0 2px, rgba(0,0,0,.28) 3px 4px);
+      opacity: .55;
+      mix-blend-mode: multiply;
+    }
+    .screen::after {
+      content: "";
+      position: absolute;
+      z-index: 21;
+      inset: 0;
+      pointer-events: none;
+      border-radius: inherit;
+      background: radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,.32) 100%), linear-gradient(115deg, rgba(255,255,255,.045), transparent 28%, transparent 72%, rgba(255,255,255,.02));
+      box-shadow: inset 0 0 38px 12px rgba(0,0,0,.8);
+    }
+    .screen-powered { animation: crt-flicker 7s infinite; }
+    @keyframes crt-flicker { 0%, 96%, 100% { opacity: 1; } 97% { opacity: .94; } 98% { opacity: .985; } 99% { opacity: .96; } }
+
+    .screen-off-glow {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      color: rgba(30, 65, 31, .18);
+      font: 9px "Press Start 2P", monospace;
+      letter-spacing: 3px;
+      text-shadow: 0 0 14px rgba(40,255,40,.08);
+      transition: opacity .35s ease;
+    }
+    .screen-ui {
+      position: absolute;
+      z-index: 5;
+      inset: 0;
+      padding: clamp(14px, 2.2vw, 25px) clamp(15px, 2.5vw, 29px);
+      display: flex;
+      flex-direction: column;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity .3s ease;
+    }
+    .screen-ui.visible { opacity: 1; visibility: visible; }
+    .screen-topline {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(51,255,51,.36);
+      font-size: clamp(15px, 1.6vw, 21px);
+      line-height: 1;
+      color: #a7f69b;
+      flex: 0 0 auto;
+    }
+    .screen-topline .right { text-align: right; }
+    .screen-body { min-height: 0; flex: 1; overflow: auto; scrollbar-width: thin; scrollbar-color: #17651d #041004; padding: 13px 2px 2px; font-size: clamp(17px, 2vw, 24px); line-height: 1.02; }
+    .screen-body::-webkit-scrollbar { width: 6px; }
+    .screen-body::-webkit-scrollbar-thumb { background: #17651d; }
+    .screen-body::-webkit-scrollbar-track { background: #041004; }
+    .screen-footer { display: flex; justify-content: space-between; gap: 10px; align-items: center; padding-top: 7px; border-top: 1px solid rgba(51,255,51,.28); font-size: clamp(13px, 1.4vw, 17px); color: #8bdc82; }
+    .screen h2 { margin: 7px 0 16px; font: clamp(9px, 1.4vw, 13px)/1.7 "Press Start 2P", monospace; color: #b6ffab; }
+    .screen p { margin: 7px 0; }
+    .screen .dim { color: #8fc88a; }
+    .screen .bright { color: #d2ffd0; }
+    .screen .warning { color: #d8d879; text-shadow: 0 0 6px rgba(230,230,70,.35); }
+    .screen .error { color: #ff7474; text-shadow: 0 0 5px rgba(255,40,40,.4); }
+    .screen .success { color: #e3ffe0; }
+    .screen .prompt { color: #b7ffb0; }
+    .screen .cursor { display: inline-block; width: .55em; height: 1em; vertical-align: -.14em; background: var(--phosphor); animation: blink 1s steps(2, start) infinite; box-shadow: 0 0 7px rgba(51,255,51,.8); }
+    @keyframes blink { to { visibility: hidden; } }
+
+    .bios-title { font: 10px/1.8 "Press Start 2P", monospace; margin: 2px 0 17px; }
+    .bios-rule { color: #8cc887; white-space: pre; overflow: hidden; }
+    .bios-progress { height: 9px; width: min(340px, 90%); border: 1px solid #48d449; padding: 1px; margin-top: 17px; }
+    .bios-progress span { display: block; height: 100%; width: 0; background: #33ff33; box-shadow: 0 0 8px #33ff33; transition: width .2s linear; }
+
+    .auth-panel { max-width: 500px; margin: auto; width: 100%; }
+    .auth-label { display: block; margin: 15px 0 6px; color: #a9ee9e; }
+    .terminal-input {
+      width: 100%;
+      min-width: 0;
+      border: 0;
+      border-bottom: 2px solid #3dca3d;
+      border-radius: 0;
+      padding: 5px 3px 7px;
+      outline: 0;
+      background: rgba(0, 25, 0, .55);
+      color: #d4ffd0;
+      caret-color: #33ff33;
+      font: 24px "VT323", monospace;
+      text-shadow: 0 0 5px rgba(51,255,51,.5);
+    }
+    .terminal-input:focus { border-color: #c0ffb9; box-shadow: 0 4px 0 -2px rgba(51,255,51,.3); }
+    .terminal-input::placeholder { color: rgba(137,194,128,.42); }
+    .screen-button {
+      border: 1px solid #6ce36c;
+      padding: 6px 15px 5px;
+      color: #c6ffc0;
+      background: linear-gradient(#0c360d, #061a07);
+      box-shadow: 0 3px 0 #092c0b, 0 0 9px rgba(51,255,51,.12), inset 0 1px rgba(255,255,255,.12);
+      font: 18px "VT323", monospace;
+      cursor: pointer;
+      text-shadow: inherit;
+    }
+    .screen-button:hover { background: #124916; }
+    .screen-button:active { transform: translateY(2px); box-shadow: 0 1px 0 #092c0b; }
+    .auth-actions { display: flex; align-items: center; gap: 14px; margin-top: 13px; }
+
+    .terminal-history { min-height: 0; }
+    .history-line { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0 0 5px; }
+    .history-line.art { white-space: pre; line-height: .92; font-size: clamp(13px, 1.7vw, 19px); color: #d0ffbd; }
+    .terminal-form { display: flex; align-items: center; gap: 8px; margin-top: 10px; flex: 0 0 auto; }
+    .terminal-form .terminal-input { flex: 1; font-size: clamp(18px, 2vw, 23px); }
+    .prompt-label { flex: 0 0 auto; color: #d3ffd0; white-space: nowrap; }
+    .progress-label { color: #d8fbd0; }
+
+    .retro-window {
+      position: absolute;
+      z-index: 30;
+      left: 50%; top: 50%;
+      transform: translate(-50%, -50%);
+      width: min(88%, 490px);
+      color: #111;
+      text-shadow: none;
+      font-family: Arial, sans-serif;
+      background: #d4d0c8;
+      border: 2px solid #fff;
+      border-right-color: #454545;
+      border-bottom-color: #454545;
+      box-shadow: 7px 8px 0 rgba(0,0,0,.55), 0 0 0 100vmax rgba(0,0,0,.38);
+    }
+    .retro-titlebar { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 5px 6px 5px 10px; color: white; background: linear-gradient(90deg, #082b78, #3986c7); font: bold 13px Arial,sans-serif; }
+    .retro-close { width: 20px; height: 19px; border: 1px solid #fff; border-right-color: #333; border-bottom-color: #333; background: #d8d4c9; color: #111; font: bold 13px Arial; cursor: pointer; line-height: 1; }
+    .retro-content { display: flex; gap: 14px; padding: 19px 18px 17px; align-items: center; font: 14px/1.35 Arial,sans-serif; }
+    .retro-icon { flex: 0 0 46px; width: 46px; height: 46px; display: grid; place-items: center; border-radius: 50%; color: white; background: radial-gradient(circle at 35% 30%, #f8ef9a, #dc9e24 65%, #966214); box-shadow: inset 0 0 0 2px #fff; font-size: 25px; }
+    .retro-actions { text-align: right; padding: 0 18px 15px; }
+    .retro-ok { min-width: 82px; padding: 4px 16px; border: 1px solid #fff; border-right-color: #555; border-bottom-color: #555; background: #d8d4c9; font: 13px Arial; cursor: pointer; }
+
+    .web-page { height: 100%; display: flex; flex-direction: column; color: #d3ffd0; text-shadow: 0 0 5px rgba(51,255,51,.45); }
+    .web-address { display: flex; gap: 7px; align-items: center; flex: 0 0 auto; margin: -2px 0 10px; padding: 5px 7px; border: 1px solid #298f2c; background: #031103; color: #8cdc85; font-size: 16px; }
+    .web-address b { color: #e0ffdc; font-weight: normal; }
+    .web-page h2 { margin: 2px 0 8px; }
+    .web-intro { color: #a5dda0; font-size: 18px; }
+    .web-links { display: grid; grid-template-columns: 1fr 1fr; gap: 7px 15px; margin: 7px 0 12px; }
+    .web-links a { display: block; color: #c4ffbe; font-size: clamp(16px, 1.7vw, 21px); text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
+    .web-links a:hover { color: #fff; }
+    .web-back { margin-top: auto; align-self: flex-start; }
+
+    .sticker {
+      position: absolute;
+      z-index: 8;
+      right: 25px;
+      bottom: 54px;
+      width: 153px;
+      min-height: 64px;
+      padding: 9px 8px 7px;
+      transform: rotate(4deg);
+      color: #4b4636;
+      background: linear-gradient(135deg, #fff4c9, #e5d8ad);
+      box-shadow: 2px 4px 7px rgba(0,0,0,.32), inset 0 1px rgba(255,255,255,.7);
+      font-size: 17px;
+      line-height: .96;
+      text-align: center;
+      border: 1px solid rgba(97,78,42,.18);
+    }
+    .sticker::before { content: ""; position: absolute; width: 30px; height: 8px; left: 61px; top: -4px; background: rgba(255,255,255,.5); transform: rotate(-4deg); }
+    .sticker strong { display: block; font-size: 21px; font-weight: normal; color: #27291f; }
+
+    .monitor-neck { width: 155px; height: 40px; margin: -2px auto 0; background: linear-gradient(90deg, #8b8772, #c8c1a9 35%, #a6a18a); clip-path: polygon(17% 0, 83% 0, 100% 100%, 0 100%); box-shadow: 0 8px 0 #555447; position: relative; z-index: -1; }
+    .monitor-foot { width: 235px; height: 19px; margin: 0 auto; border-radius: 50% 50% 8px 8px; background: linear-gradient(#d4ccb2, #88846f); box-shadow: 0 7px 0 #4d4b40, 0 10px 14px rgba(0,0,0,.4); }
+
+    .tower {
+      flex: 0 0 155px;
+      width: 155px;
+      height: 300px;
+      margin-bottom: 18px;
+      position: relative;
+      padding: 15px 13px;
+      border-radius: 10px 10px 7px 7px;
+      background: linear-gradient(100deg, #d9d2bc 0%, #bcb69f 22%, #e0d9c4 58%, #9d9985 100%);
+      box-shadow: 0 15px 0 #615e50, 0 24px 30px rgba(0,0,0,.45), inset 0 2px 3px rgba(255,255,255,.7), inset -5px 0 7px rgba(0,0,0,.18);
+    }
+    .tower::before { content: ""; position: absolute; top: 8px; left: 8px; right: 8px; height: 5px; border-radius: 10px; background: rgba(255,255,255,.26); }
+    .tower-face { height: 100%; border: 1px solid rgba(89,86,70,.35); border-radius: 4px; padding: 13px 10px; box-shadow: inset 0 0 7px rgba(0,0,0,.15); background: rgba(111,107,88,.08); }
+    .tower-brand { text-align: center; margin: 2px 0 18px; color: #77715d; font-size: 15px; letter-spacing: 2px; text-shadow: 0 1px rgba(255,255,255,.5); }
+    .drive { height: 22px; margin: 0 auto 12px; width: 100%; border-radius: 2px; background: linear-gradient(#4f514b, #77796d 50%, #34362f); border: 2px solid #8d8977; box-shadow: inset 0 1px 4px #111; position: relative; }
+    .drive::after { content: ""; position: absolute; right: 8px; top: 8px; width: 18px; height: 2px; background: #171a16; }
+    .drive-label { margin: -8px 1px 14px; color: #79745f; font-size: 11px; text-align: right; }
+    .tower-vents { height: 42px; margin: 0 8px 18px; opacity: .4; background: repeating-linear-gradient(to bottom, #565749 0 2px, transparent 2px 6px); }
+    .tower-controls { display: flex; align-items: center; justify-content: center; gap: 11px; margin-top: 7px; }
+    .power-button {
+      position: relative;
+      width: 46px; height: 46px;
+      border: 4px solid #777464;
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 27%, #f1ecd9, #b7b19d 54%, #777563 100%);
+      box-shadow: 0 5px 0 #555344, 0 7px 10px rgba(0,0,0,.3), inset 0 2px 3px rgba(255,255,255,.8), inset 0 -3px 5px rgba(0,0,0,.2);
+      cursor: pointer;
+      transition: transform .08s, box-shadow .08s, filter .2s;
+    }
+    .power-button::before { content: ""; position: absolute; inset: 8px; border: 3px solid #505246; border-top-color: transparent; border-radius: 50%; }
+    .power-button::after { content: ""; position: absolute; width: 3px; height: 13px; left: 18px; top: 7px; background: #505246; border-radius: 2px; }
+    .power-button:hover { filter: brightness(1.08); }
+    .power-button:active, .power-button.pressed { transform: translateY(4px); box-shadow: 0 1px 0 #555344, inset 0 2px 5px rgba(0,0,0,.3); }
+    .tower-leds { display: flex; flex-direction: column; gap: 7px; }
+    .tower-led { width: 7px; height: 7px; border-radius: 50%; background: #575a4c; border: 1px solid #777866; box-shadow: inset 0 1px 2px rgba(0,0,0,.65); }
+    .tower-led.power-on { background: #52ff62; box-shadow: 0 0 8px 2px rgba(64,255,83,.8), inset 0 0 2px #fff; }
+    .tower-led.hdd-on { background: #e2ad50; box-shadow: 0 0 7px rgba(255,180,50,.8); }
+    .tower-label { text-align: center; margin-top: 12px; color: #6e6b59; font-size: 12px; letter-spacing: 1px; }
+    .power-caption { position: absolute; bottom: 16px; left: 0; right: 0; text-align: center; color: #777260; font-size: 13px; letter-spacing: 1px; }
+
+    .desk {
+      position: absolute;
+      z-index: 1;
+      left: -2%; right: -2%;
+      bottom: 0;
+      height: 95px;
+      background: linear-gradient(180deg, #85583a 0%, #63402c 13%, #492e21 100%);
+      box-shadow: 0 -8px 20px rgba(0,0,0,.28), inset 0 5px 5px rgba(255,220,169,.13);
+    }
+    .desk::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 9px; background: linear-gradient(#b37c50, #75492e); box-shadow: 0 3px 5px rgba(0,0,0,.35); }
+    .desk::after { content: ""; position: absolute; inset: 13px 0 0; opacity: .15; background: repeating-linear-gradient(96deg, transparent 0 100px, #1d100b 102px, transparent 108px 230px); }
+
+    .room-caption {
+      position: relative;
+      z-index: 4;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      max-width: 1150px;
+      margin: 14px auto 0;
+      padding: 0 8px;
+      color: #777d6c;
+      font-size: 17px;
+      letter-spacing: .5px;
+    }
+    .room-caption strong { color: #b2a780; font-weight: normal; }
+    .instructions {
+      max-width: 1080px;
+      margin: 25px auto 0;
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px 22px;
+      color: #888d7d;
+      font-size: 19px;
+    }
+    .instructions span { display: inline-flex; gap: 7px; align-items: center; }
+    .keycap { display: inline-grid; place-items: center; min-width: 23px; padding: 1px 6px 0; color: #c9c2a9; border: 1px solid #555849; border-bottom-width: 3px; border-radius: 3px; background: #20251f; font-size: 15px; }
+    .footer-note { text-align: center; color: #5d655a; margin: 17px 0 0; font-size: 15px; letter-spacing: 1px; }
+
+    @media (max-width: 950px) {
+      .room { min-height: 690px; padding: 25px 12px 0; }
+      .workbench { gap: 12px; margin-top: 85px; min-height: 480px; }
+      .cup-wrap { flex-basis: 90px; transform: scale(.82); transform-origin: bottom center; margin-right: -10px; }
+      .monitor { flex-basis: 680px; width: auto; padding: 17px 17px 24px; }
+      .tower { flex-basis: 125px; width: 125px; height: 260px; padding: 12px 9px; }
+      .sticker { right: 18px; bottom: 52px; transform: scale(.82) rotate(4deg); transform-origin: bottom right; }
+      .tower-brand { margin-bottom: 12px; }
+    }
+    @media (max-width: 680px) {
+      .page-shell { padding: 17px 9px 22px; }
+      .masthead { align-items: flex-start; margin-bottom: 14px; }
+      .masthead-kicker { font-size: 16px; }
+      .masthead-title { font-size: 8px; }
+      .masthead-meta { font-size: 14px; }
+      .room { min-height: 900px; padding: 20px 10px 0; }
+      .wall-note { top: 35px; left: 6%; transform: scale(.8) rotate(-3deg); transform-origin: top left; }
+      .wall-clock { top: 27px; right: 8%; transform: scale(.78) rotate(-8deg); transform-origin: top right; }
+      .garland { left: 12%; width: 76%; height: 58px; }
+      .workbench { display: flex; flex-direction: column; align-items: center; gap: 0; margin-top: 110px; min-height: auto; padding: 0; }
+      .monitor { order: 1; width: min(100%, 560px); flex: none; padding: 12px 12px 22px; border-radius: 24px 24px 19px 19px; }
+      .screen-frame { padding: 8px; border-radius: 18px; }
+      .screen { min-height: 300px; aspect-ratio: 1.24 / 1; border-radius: 28px / 22px; }
+      .screen-ui { padding: 12px 12px 9px; }
+      .screen-body { font-size: 17px; }
+      .screen-topline { font-size: 14px; }
+      .screen h2 { font-size: 8px; }
+      .terminal-form { gap: 5px; }
+      .prompt-label { font-size: 16px; }
+      .terminal-form .screen-button { padding: 5px 8px; font-size: 16px; }
+      .sticker { right: 13px; bottom: 43px; width: 117px; min-height: 49px; padding: 6px 4px; font-size: 13px; transform: rotate(4deg); }
+      .sticker strong { font-size: 16px; }
+      .sticker::before { left: 44px; }
+      .monitor-brand { bottom: 5px; font-size: 11px; letter-spacing: 3px; }
+      .monitor-brand span { font-size: 7px; }
+      .monitor-controls { right: 17px; bottom: 8px; }
+      .monitor-neck { height: 27px; width: 120px; }
+      .monitor-foot { height: 13px; width: 185px; }
+      .tower { order: 3; width: 130px; height: 245px; flex: none; margin: 28px auto 0; }
+      .cup-wrap { order: 2; height: 95px; width: 110px; flex: none; margin: 22px 0 -2px; transform: scale(.72); transform-origin: center top; }
+      .steam { top: -37px; }
+      .desk { height: 82px; }
+      .room-caption { margin-top: 10px; font-size: 14px; flex-wrap: wrap; gap: 3px 12px; }
+      .instructions { margin-top: 16px; font-size: 16px; gap: 6px 13px; }
+      .footer-note { font-size: 13px; line-height: 1.3; }
+      .web-links { grid-template-columns: 1fr; gap: 3px; }
+      .web-page h2 { margin-bottom: 3px; }
+      .web-intro { font-size: 15px; }
+      .wall-clock, .wall-note { z-index: 1; }
+      .power-caption { bottom: 12px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
+    }
+
+
+    /* Secret scenes and bonus archive */
+    .scene-body { padding: 8px 4px 4px; display: flex; align-items: stretch; }
+    .scene-view { width: 100%; min-height: 100%; display: flex; flex-direction: column; gap: 7px; color: #d5ffd1; text-align: center; }
+    .scene-view h2 { margin: 2px 0 0; }
+    .scene-art { position: relative; flex: 1; min-height: 165px; max-height: 245px; overflow: hidden; border: 1px solid rgba(51,255,51,.38); background: #041006; display: grid; place-items: center; }
+    .scene-copy { color: #b7ffad; margin: 2px 0 !important; font-size: clamp(16px, 1.8vw, 22px); }
+    .scene-controls { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
+    .scene-controls .screen-button, .screen-footer .screen-button { font-family: "VT323", monospace; font-size: 18px; }
+    .link-card { min-height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 10px; text-align: center; padding: 10px; color: #c9ffc4; }
+    .link-card h2 { margin: 0; }
+    .link-card p { max-width: 96%; }
+    .link-orbit { font-size: 48px; text-shadow: 0 0 14px #33ff33; }
+    .link-open { text-decoration: none; display: inline-block; color: #aaffaa; }
+    .link-address { max-width: 100%; overflow-wrap: anywhere; font-size: 15px; opacity: .7; }
+    .art-underwater { width: 100%; height: 100%; position: relative; overflow: hidden; background: radial-gradient(ellipse at 50% 20%, #3a9da0 0, #07566e 42%, #022535 100%); }
+    .underwater-rays { position: absolute; inset: -30% 0 0; background: repeating-conic-gradient(from 12deg at 50% 0%, transparent 0 8deg, rgba(170,255,238,.14) 9deg 11deg, transparent 12deg 22deg); animation: rays 9s linear infinite; }
+    @keyframes rays { to { transform: rotate(12deg) scale(1.08); } }
+    .underwater-bubbles { position: absolute; inset: 15% 0 auto; color: #bdfcff; font-size: 28px; letter-spacing: 10px; animation: bubbles 5s ease-in-out infinite; }
+    @keyframes bubbles { 50% { transform: translateY(-16px); opacity: .45; } }
+    .underwater-castle { position: absolute; top: 25%; width: 100%; font-size: 46px; color: #8ce8df; opacity: .72; text-shadow: 0 0 15px #6bfff2; }
+    .mermaid { position: absolute; bottom: 12%; left: 45%; font-size: 66px; filter: drop-shadow(0 0 12px #6ef7ff); animation: mermaid-float 4s ease-in-out infinite; }
+    @keyframes mermaid-float { 50% { transform: translateY(-10px) rotate(-3deg); } }
+    .sea-floor { position: absolute; bottom: 0; width: 100%; padding: 10px; background: linear-gradient(transparent, rgba(0,30,23,.8)); color: #d0fcae; }
+    .xp-desktop { position: absolute; inset: 0; text-align: left; background: linear-gradient(160deg, rgba(0,0,0,.02), rgba(0,0,0,.08)), url('https://upload.wikimedia.org/wikipedia/en/7/7d/Bliss_%28Windows_XP%29.png') center/cover, linear-gradient(#4ca9dd 45%, #69a64d 46%, #32752e); color: white; font: 12px Arial, sans-serif; }
+    .xp-icons { position: absolute; top: 8px; left: 8px; display: grid; gap: 11px; text-shadow: 1px 1px 2px #000; }
+    .xp-icons span { display: flex; flex-direction: column; align-items: center; width: 60px; font-size: 22px; }
+    .xp-icons small { font-size: 10px; }
+    .xp-logo { position: absolute; right: 12px; bottom: 34px; font-size: 17px; text-shadow: 1px 2px 3px #233; }
+    .xp-logo b { color: #ffb33c; }
+    .xp-taskbar { position: absolute; inset: auto 0 0; height: 25px; background: linear-gradient(#3387dc, #0752a7); display: flex; align-items: center; justify-content: space-between; padding: 0 8px; font-size: 11px; }
+    .xp-taskbar b { padding: 4px 10px; border-radius: 9px; background: linear-gradient(#6fbd65, #247b2e); font-style: italic; }
+    .spring-scene { position: absolute; inset: 0; overflow: hidden; background: linear-gradient(#9bd7e8 0 55%, #c7efac 56%); }
+    .sun-disc { position: absolute; top: 12%; right: 17%; width: 42px; height: 42px; border-radius: 50%; background: #fff4a1; box-shadow: 0 0 35px #fff2a0; }
+    .spring-hills { position: absolute; bottom: 0; width: 100%; height: 42%; background: radial-gradient(ellipse at 20% 100%, #62a76a 0 42%, transparent 43%), radial-gradient(ellipse at 78% 110%, #8ac878 0 48%, transparent 49%); }
+    .snowdrops { position: absolute; z-index: 1; bottom: 24%; width: 100%; font-size: clamp(28px, 5vw, 46px); }
+    .spring-progress { position: absolute; z-index: 2; bottom: 8px; left: 0; right: 0; font-size: 18px; color: #0b381e; text-shadow: 0 1px #d9ffd0; }
+    .rain-scene { position: absolute; inset: 0; cursor: crosshair; overflow: hidden; background: linear-gradient(#253b53 0 70%, #243f43 71%); }
+    .rain-cloud { position: absolute; top: 16%; width: 100%; font-size: 42px; filter: grayscale(.5); }
+    .rain-ground { position: absolute; bottom: 10%; width: 100%; color: #70a8b3; font-size: 28px; }
+    .rain-hint { position: absolute; bottom: 8px; width: 100%; color: #c4edff; font-size: 15px; }
+    .rain-drop { position: absolute; width: 18px; height: 18px; margin: -9px; border: 2px solid rgba(155,220,255,.85); border-radius: 50%; animation: ripple 1.2s ease-out forwards; pointer-events: none; }
+    @keyframes ripple { to { transform: scale(3); opacity: 0; } }
+    .lilac-scene { position: absolute; inset: 0; background: linear-gradient(145deg, #d9d0ee, #8298be 55%, #263c51); overflow: hidden; }
+    .lilac-sun { position: absolute; top: 12%; right: 17%; font-size: 38px; color: #fff7d2; }
+    .lilac-bloom { position: absolute; top: 12%; left: 23%; color: #e4c4ff; font-size: 42px; line-height: 1.1; text-shadow: 0 0 12px #b28bd7; transform: rotate(-12deg); }
+    .lilac-caption { position: absolute; bottom: 10px; width: 100%; color: #fff; letter-spacing: 4px; font-size: 15px; }
+    .beach-scene { position: absolute; inset: 0; overflow: hidden; background: linear-gradient(#78d1df 0 50%, #2588b4 51% 76%, #e8d19b 77%); }
+    .beach-sun { position: absolute; top: 9%; right: 17%; font-size: 44px; color: #fff3a1; text-shadow: 0 0 20px #ffe980; }
+    .beach-palm { position: absolute; top: 7%; left: 8%; font-size: 66px; }
+    .beach-sea { position: absolute; top: 52%; width: 100%; color: #d2f9ff; font-size: 28px; }
+    .beach-sand { position: absolute; bottom: 5%; width: 100%; color: #fff5c7; font-size: 28px; }
+    .sunset-scene { position: absolute; inset: 0; overflow: hidden; background: linear-gradient(#352b65, #ef8a79 62%, #292b4a 63%); }
+    .sunset-sun { position: absolute; width: 110px; height: 110px; top: 20%; left: calc(50% - 55px); border-radius: 50%; background: linear-gradient(#fff1a4, #fa916e); box-shadow: 0 0 35px #ffb078; }
+    .sunset-horizon { position: absolute; bottom: 0; width: 100%; height: 36%; background: linear-gradient(transparent 0 32%, rgba(16,20,51,.8) 33%), repeating-linear-gradient(0deg, #242a47 0 8px, #363a59 9px 12px); clip-path: polygon(0 60%, 25% 22%, 43% 50%, 65% 14%, 100% 60%, 100% 100%, 0 100%); }
+    .sunset-caption { position: absolute; bottom: 10px; width: 100%; color: #fff0d2; letter-spacing: 3px; }
+    .image-scene { position: absolute; inset: 0; display: grid; place-items: center; overflow: hidden; background: radial-gradient(#263c22, #07120a); }
+    .scene-img { max-width: 100%; max-height: 100%; width: 100%; height: 100%; object-fit: cover; }
+    .image-fallback { display: none; position: absolute; inset: 0; place-items: center; font-size: 72px; background: radial-gradient(#596d45, #142415); }
+    .bed-scene { position: absolute; inset: 0; background: linear-gradient(#10182f, #283d60); overflow: hidden; }
+    .bed-moon { position: absolute; right: 15%; top: 8%; font-size: 42px; color: #fff0ba; }
+    .bed-stars { position: absolute; top: 22%; width: 100%; color: #f6e8bd; }
+    .pillow { position: absolute; left: 18%; bottom: 35%; width: 62%; padding: 12px; border-radius: 16px; background: #d9d6cb; color: #46516b; font-size: 22px; }
+    .blanket { position: absolute; left: 8%; right: 8%; bottom: 4%; height: 37%; padding-top: 22px; border-radius: 28px 28px 0 0; background: repeating-linear-gradient(135deg, #6b547b 0 12px, #826b91 13px 24px); color: #fff; font-size: 19px; }
+    .lamp-scene { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 30%, #51432d, #11150f 70%); }
+    .lamp-glow { position: absolute; top: 0; left: 20%; width: 60%; height: 75%; background: radial-gradient(ellipse, rgba(255,224,128,.45), transparent 70%); opacity: 0; transition: opacity .4s; }
+    .lamp-glow.glow-is-on { opacity: 1; }
+    .desk-lamp { position: absolute; top: 10%; left: calc(50% - 45px); width: 90px; height: 130px; }
+    .lamp-shade { position: absolute; top: 0; left: 7px; width: 76px; height: 48px; background: #a7a18d; clip-path: polygon(24% 0, 76% 0, 100% 100%, 0 100%); }
+    .lamp-neck { position: absolute; top: 43px; left: 43px; width: 7px; height: 60px; background: #bbb59e; transform: rotate(9deg); transform-origin: top; }
+    .lamp-base { position: absolute; bottom: 0; left: 17px; width: 58px; height: 12px; border-radius: 50%; background: #c9c2a7; }
+    .desk-lamp.lamp-is-on .lamp-shade { background: #fff0a4; box-shadow: 0 0 30px #ffe78a; }
+    .lamp-status { position: absolute; bottom: 45px; width: 100%; color: #ddffb8; }
+    .lamp-scene > .screen-button { position: absolute; bottom: 7px; left: 50%; transform: translateX(-50%); }
+    .snow-scene { position: absolute; inset: 0; overflow: hidden; background: linear-gradient(#071c2b, #1c4050 75%, #dce9e2); }
+    .snow-message { position: absolute; z-index: 1; top: 30%; width: 100%; color: #f2fff4; font: 12px/2 "Press Start 2P", monospace; text-shadow: 0 0 12px #b9faff; }
+    .scene-snow { position: absolute; inset: 0; pointer-events: none; }
+    .scene-snow i { position: absolute; top: -25px; color: white; font-style: normal; animation: scene-fall linear infinite; }
+    @keyframes scene-fall { to { transform: translate(25px, 300px) rotate(160deg); opacity: .1; } }
+    .magic-scene { position: absolute; inset: 0; display: grid; place-items: center; overflow: hidden; background: radial-gradient(#293d20, #071006); }
+    .magic-img { max-width: 64%; max-height: 72%; object-fit: contain; z-index: 1; filter: drop-shadow(0 0 12px #a5ff77); }
+    .magic-caption { position: absolute; bottom: 7px; z-index: 2; color: #e4ffc9; }
+    .magic-confetti { position: absolute; inset: 0; pointer-events: none; }
+    .magic-confetti i { position: absolute; top: -20px; color: #e8ff91; font-style: normal; animation: confetti-fall linear infinite; }
+    @keyframes confetti-fall { to { transform: translateY(290px) rotate(400deg); opacity: .1; } }
+    .surprise-scene { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: radial-gradient(#3b1414, #100707); }
+    .surprise-icon { color: #ffdb66; font-size: 52px; }
+    .surprise-result { color: #ff9f9f; font-size: 19px; }
+    .surprise-scene .screen-button { font-size: 19px; }
+    .night-scene { position: absolute; inset: 0; background: radial-gradient(ellipse at 65% 35%, #1b2857, #050711 75%); overflow: hidden; }
+    .night-moon { position: absolute; top: 10%; right: 16%; color: #fff2c7; font-size: 56px; text-shadow: 0 0 24px #c2d1ff; }
+    .night-stars { position: absolute; top: 30%; width: 100%; color: #fff; font-size: 23px; line-height: 2.5; animation: twinkle 2s ease-in-out infinite alternate; }
+    @keyframes twinkle { to { opacity: .35; } }
+    .night-caption { position: absolute; bottom: 15px; width: 100%; color: #d7deff; letter-spacing: 3px; }
+    .nokia-scene { position: absolute; inset: 0; display: grid; place-items: center; background: radial-gradient(#58634e, #11170f); }
+    .nokia-phone { width: 96px; height: 180px; border-radius: 18px; border: 5px solid #171b14; background: linear-gradient(90deg, #6e8060, #a8b396, #53644a); box-shadow: 0 8px 0 #080b08, inset 0 0 4px #efffcf; padding: 13px 8px; }
+    .nokia-screen { height: 52px; background: #a3b48c; border: 4px solid #333c2c; color: #263622; font: bold 13px monospace; padding-top: 5px; text-align: center; }
+    .nokia-screen small { font-size: 6px; }
+    .nokia-pad { margin-top: 9px; text-align: center; color: #283226; line-height: 1.2; font-size: 25px; }
+    .nokia-keys { margin-top: 7px; color: #1d251a; letter-spacing: 2px; }
+    .nokia-caption { position: absolute; bottom: 8px; color: #e6ffd8; }
+    .donut-scene .scene-img { object-fit: contain; background: radial-gradient(#fff2ca, #79502d); }
+    .wind-scene { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 12px; background: linear-gradient(130deg, #142435, #6b8491, #142435); overflow: hidden; }
+    .wind-snow { font-size: 24px; line-height: 2.4; color: #e8ffff; animation: wind-drift 2s linear infinite alternate; }
+    @keyframes wind-drift { to { transform: translateX(24px); } }
+    .wind-caption { color: #f2ffff; letter-spacing: 2px; }
+    @media (max-width: 700px) { .scene-art { min-height: 145px; max-height: 210px; } .scene-view h2 { font-size: 8px; } .link-address { font-size: 12px; } }
+
+  </style>
+</head>
+<body>
+  <main class="page-shell">
+    <header class="masthead">
+      <div>
+        <div class="masthead-kicker">✦ Зимовий архів БДПУ ✦</div>
+        <h1 class="masthead-title">CHRISTMAS MEMORY TERMINAL</h1>
+      </div>
+      <div class="masthead-meta"><strong>1998—2026</strong><br />VOL. 12 · SPECIAL EDITION</div>
+    </header>
+
+    <section class="room" aria-label="Ретро-комп'ютер на різдвяному робочому столі">
+      <div class="garland" aria-hidden="true"></div>
+      <div class="wall-note"><b>Зимовий режим</b>не турбувати<br />йде пошук дива</div>
+      <div class="wall-clock" aria-hidden="true">❄</div>
+      <div class="snow-layer" id="snowLayer" aria-hidden="true"></div>
+
+      <div class="workbench">
+        <div class="cup-wrap" aria-label="Чашка зі сніговиком">
+          <div class="steam" aria-hidden="true"><i></i><i></i><i></i></div>
+          <div class="mug">
+            <div class="mug-rim"></div>
+            <svg class="mug-art" viewBox="0 0 70 76" aria-hidden="true">
+              <circle cx="36" cy="48" r="19" fill="#f8f5e6" stroke="#b7c0b2" stroke-width="1.5" />
+              <circle cx="36" cy="21" r="14" fill="#fffdf0" stroke="#b7c0b2" stroke-width="1.5" />
+              <path d="M22 12 L50 12 L47 4 L26 4 Z" fill="#9d3029" stroke="#76251f" stroke-width="1.5" />
+              <path d="M24 11 Q36 5 49 11" fill="none" stroke="#e7d7b4" stroke-width="3" />
+              <circle cx="31" cy="20" r="1.8" fill="#3d453b" /><circle cx="42" cy="20" r="1.8" fill="#3d453b" />
+              <path d="M35 24 L48 27 L36 30 Z" fill="#e18a32" />
+              <path d="M27 38 Q36 43 45 38" fill="none" stroke="#ad302b" stroke-width="4" />
+              <path d="M19 45 L8 36 M53 45 L63 35" stroke="#805b3c" stroke-width="3" stroke-linecap="round" />
+              <circle cx="36" cy="48" r="2" fill="#52634a" /><circle cx="36" cy="57" r="2" fill="#52634a" /><circle cx="36" cy="66" r="2" fill="#52634a" />
+            </svg>
+            <div class="mug-caption">SNOW DAY</div>
+          </div>
+        </div>
+
+        <div class="monitor" id="monitor">
+          <div class="screen-frame">
+            <div class="screen" id="screen">
+              <div class="screen-off-glow" id="offGlow">NO SIGNAL</div>
+              <div class="screen-ui" id="screenUI" aria-live="polite"></div>
+            </div>
+          </div>
+          <div class="monitor-brand">TRINITRON <span>COLOR DISPLAY</span></div>
+          <div class="monitor-controls" aria-hidden="true"><i class="monitor-dot"></i><i class="monitor-dot"></i><i class="monitor-led" id="monitorLed"></i></div>
+          <div class="sticker">Пароль — рік<br />заснування БДПУ<strong>???</strong></div>
+          <div class="monitor-neck"></div>
+          <div class="monitor-foot"></div>
+        </div>
+
+        <aside class="tower" aria-label="Системний блок">
+          <div class="tower-face">
+            <div class="tower-brand">BDPU <small>®</small></div>
+            <div class="drive"></div>
+            <div class="drive-label">CD-ROM 52X</div>
+            <div class="drive"></div>
+            <div class="drive-label">FLOPPY 3.5</div>
+            <div class="tower-vents"></div>
+            <div class="tower-controls">
+              <button class="power-button" id="powerButton" type="button" aria-label="Увімкнути комп'ютер" title="Power"></button>
+              <div class="tower-leds" aria-hidden="true"><i class="tower-led" id="powerLed"></i><i class="tower-led" id="hddLed"></i></div>
+            </div>
+            <div class="tower-label">POWER · TURBO</div>
+          </div>
+          <div class="power-caption">POWER</div>
+        </aside>
+      </div>
+
+      <div class="desk" aria-hidden="true"></div>
+      <div class="room-caption"><span>Модель: <strong>BDPU Personal Computer XT</strong></span><span>Made with ☕ & Christmas spirit</span></div>
+    </section>
+
+    <div class="instructions" aria-label="Підказки керування">
+      <span><i class="keycap">01</i> Натисни Power на системному блоці</span>
+      <span><i class="keycap">02</i> Введи пароль із наліпки-підказки</span>
+      <span><i class="keycap">03</i> Шукай зимові дати та ключові слова</span>
+    </div>
+    <p class="footer-note">UNAUTHORIZED ACCESS IS ENCOURAGED · HAVE YOURSELF A PIXEL CHRISTMAS</p>
+  </main>
+
+  <script>
+    'use strict';
+
+    /* ================================================================
+       БАЗА ПАСХАЛОК
+       ---------------------------------------------------------------
+       Додайте або змініть дати у форматі 'ДД.ММ'.
+       Для чотирьох персональних подій просто впишіть дату замість ''.
+       Наприклад: date: '14.03'. Не змінюйте решту полів без потреби.
+       Підтримувані типи реакцій: 'ascii', 'popup', 'web'.
+       ================================================================ */
+    const EASTER_EGGS = [
+  {
+    "date": "06.12",
+    "keys": [
+      "06.12"
+    ],
+    "title": "Святий Миколай",
+    "category": "winter",
+    "type": "ascii",
+    "message": "Миколай уже залишив подарунок у системній папці /HOME/GOOD_KIDS.",
+    "art": "       _===_\n      (.,.)\n      ( : )\n     ( : : )\n    =========\n   /_________\\\n   |  ✦ ✦ ✦  |\n   |  HAPPY  |\n   |  DAY!   |\n   +---------+"
+  },
+  {
+    "date": "25.12",
+    "keys": [
+      "25.12"
+    ],
+    "title": "Різдво",
+    "category": "winter",
+    "type": "popup",
+    "popupTitle": "Netscape Navigator — Christmas Greeting",
+    "message": "З Різдвом Христовим! Нехай у домі буде затишок, у серці — світло, а поруч — найдорожчі люди. ✨"
+  },
+  {
+    "date": "31.12",
+    "keys": [
+      "31.12"
+    ],
+    "title": "Щедрий вечір",
+    "category": "winter",
+    "type": "web",
+    "message": "Відкриваю святковий вебархів. Обери саундтрек до останнього вечора року!"
+  },
+  {
+    "date": "01.01",
+    "keys": [
+      "01.01"
+    ],
+    "title": "Новий рік",
+    "category": "winter",
+    "type": "ascii",
+    "message": "SYSTEM YEAR UPDATED: нехай новий рік принесе 365 днів натхнення!",
+    "art": "       .  *  .\n     *  \\ | /  *\n        \\|/\n      -- ✦ --\n        /|\\\n     *  / | \\  *\n       _|___|_\n      | 2027  |\n      |_______|\n     HAPPY NEW YEAR!"
+  },
+  {
+    "date": "06.01",
+    "keys": [
+      "06.01"
+    ],
+    "title": "Водохреще",
+    "category": "winter",
+    "type": "popup",
+    "popupTitle": "Internet Explorer 6 — Святкова сторінка",
+    "message": "Зі святом! Нехай думки будуть чистими, мрії — сміливими, а в душі завжди живе спокій."
+  },
+  {
+    "date": "",
+    "keys": [],
+    "title": "День народження ректора",
+    "category": "bonus",
+    "type": "popup",
+    "popupTitle": "BDPU People — Special Notice",
+    "message": "Вітаємо з днем народження! Міцного здоров’я, мудрих рішень, сил для великих ідей та успішного втілення всіх задумів!"
+  },
+  {
+    "date": "",
+    "keys": [],
+    "title": "День народження декана",
+    "category": "bonus",
+    "type": "ascii",
+    "message": "Нехай кожен семестр буде вдалим, дедлайни — добрими, а команда — незламною!",
+    "art": "      .--------.\n      |  DEAN  |\n      |  ★★★   |\n      |________|\n       /      \\\n      /________\\\n       GOOD LUCK!"
+  },
+  {
+    "date": "",
+    "keys": [],
+    "title": "День народження голови студради",
+    "category": "bonus",
+    "type": "web",
+    "message": "Студентський архів активовано! Тут зібрано треки для найкращих спогадів."
+  },
+  {
+    "date": "",
+    "keys": [],
+    "title": "День народження автора гри",
+    "category": "bonus",
+    "type": "popup",
+    "popupTitle": "A message from the developer",
+    "message": "Дякую, що знайшли цю маленьку гру. Нехай у вашому житті завжди буде місце для цікавості, творчості та дива. З любов’ю до пікселів! ♥"
+  },
+  {
+    "date": "",
+    "keys": [
+      "ABBA"
+    ],
+    "title": "ABBA",
+    "category": "bonus",
+    "type": "link",
+    "message": "Трохи диско-ностальгії. Знайдено музичний портал.",
+    "url": "https://music.youtube.com/watch?v=xFrGuy1W1v8s"
+  },
+  {
+    "date": "",
+    "keys": [
+      "Lady Gaga"
+    ],
+    "title": "Lady Gaga",
+    "category": "bonus",
+    "type": "link",
+    "message": "Поп-архів відкрито.",
+    "url": "https://music.youtube.com/watch?v=qrO4YZeyl0I"
+  },
+  {
+    "date": "",
+    "keys": [
+      "Madonna"
+    ],
+    "title": "Madonna",
+    "category": "bonus",
+    "type": "link",
+    "message": "Королева попмузики чекає за посиланням.",
+    "url": "https://music.youtube.com/watch?v=EDwb9jOVRtU"
+  },
+  {
+    "date": "",
+    "keys": [
+      "Beyoncé"
+    ],
+    "title": "Beyoncé",
+    "category": "bonus",
+    "type": "link",
+    "message": "Вмикаємо режим суперзірки.",
+    "url": "https://music.youtube.com/watch?v=4m1EFMoRFvY"
+  },
+  {
+    "date": "",
+    "keys": [
+      "Русалонька"
+    ],
+    "title": "Русалонька",
+    "category": "bonus",
+    "type": "scene",
+    "message": "Підводне королівство. Натисни кнопку, щоб почути шум океану.",
+    "scene": "mermaid"
+  },
+  {
+    "date": "",
+    "keys": [
+      "2000"
+    ],
+    "title": "2000",
+    "category": "bonus",
+    "type": "scene",
+    "message": "Вітаємо у 2000-х. Windows XP завантажено.",
+    "scene": "xp"
+  },
+  {
+    "date": "",
+    "keys": [
+      "2010"
+    ],
+    "title": "2010",
+    "category": "bonus",
+    "type": "link",
+    "message": "Портал ностальгії за 2010-ми.",
+    "url": "https://www.youtube.com/results?search_query=2010s+nostalgia"
+  },
+  {
+    "date": "",
+    "keys": [
+      "березень"
+    ],
+    "title": "Березень",
+    "category": "bonus",
+    "type": "scene",
+    "message": "Завантаження весни: 37%",
+    "scene": "spring"
+  },
+  {
+    "date": "",
+    "keys": [
+      "квітень"
+    ],
+    "title": "Квітень",
+    "category": "bonus",
+    "type": "scene",
+    "message": "Доторкнися до екрана — і піде дощ.",
+    "scene": "rain"
+  },
+  {
+    "date": "",
+    "keys": [
+      "травень"
+    ],
+    "title": "Травень",
+    "category": "bonus",
+    "type": "scene",
+    "message": "Квітучий бузок і трохи весняного спокою.",
+    "scene": "lilac"
+  },
+  {
+    "date": "",
+    "keys": [
+      "літо"
+    ],
+    "title": "Літо",
+    "category": "bonus",
+    "type": "link",
+    "message": "Офіційний саундтрек до літа.",
+    "url": "https://music.youtube.com/watch?v=BHTCCrGCeIY&si=oGKkbd3sFn0cdP6E&drli=1"
+  },
+  {
+    "date": "",
+    "keys": [
+      "червень"
+    ],
+    "title": "Червень",
+    "category": "bonus",
+    "type": "scene",
+    "message": "Пляжний режим активовано. Натисни кнопку, щоб почути хвилі.",
+    "scene": "beach"
+  },
+  {
+    "date": "",
+    "keys": [
+      "липень"
+    ],
+    "title": "Липень",
+    "category": "bonus",
+    "type": "message",
+    "message": "Ви відкрили режим літа. Повернення до реальності тимчасово недоступне."
+  },
+  {
+    "date": "",
+    "keys": [
+      "серпень"
+    ],
+    "title": "Серпень",
+    "category": "bonus",
+    "type": "scene",
+    "message": "Останні літні вечори. Збережи цю мить.",
+    "scene": "sunset"
+  },
+  {
+    "date": "",
+    "keys": [
+      "котик"
+    ],
+    "title": "Котик",
+    "category": "bonus",
+    "type": "scene",
+    "message": "Він знає більше, ніж здається.",
+    "scene": "cat"
+  },
+  {
+    "date": "",
+    "keys": [
+      "404"
+    ],
+    "title": "Помилка 404",
+    "category": "bonus",
+    "type": "message",
+    "message": "ПОМИЛКА 404. Пасхалку не знайдено. Але ти знайшов щось краще — цей напис."
+  },
+  {
+    "date": "",
+    "keys": [
+      "допомога"
+    ],
+    "title": "Допомога",
+    "category": "bonus",
+    "type": "message",
+    "message": "Ти натиснув сюди, бо щось пішло не так? Не хвилюйся. У мене теж."
+  },
+  {
+    "date": "",
+    "keys": [
+      "понеділок"
+    ],
+    "title": "Понеділок",
+    "category": "bonus",
+    "type": "scene",
+    "message": "Я ще не готовий.",
+    "scene": "sadcat"
+  },
+  {
+    "date": "",
+    "keys": [
+      "дедлайн"
+    ],
+    "title": "Дедлайн",
+    "category": "bonus",
+    "type": "message",
+    "message": "Завдання мало бути виконане вчора. Але сьогодні теж непоганий день."
+  },
+  {
+    "date": "",
+    "keys": [
+      "сон"
+    ],
+    "title": "Сон",
+    "category": "bonus",
+    "type": "scene",
+    "message": "Ще п'ять хвилин. Обіцяю.",
+    "scene": "bed"
+  },
+  {
+    "date": "",
+    "keys": [
+      "гроші"
+    ],
+    "title": "Гроші",
+    "category": "bonus",
+    "type": "message",
+    "message": "Гроші не купують щастя. Але чомусь із ними набагато спокійніше."
+  },
+  {
+    "date": "",
+    "keys": [
+      "інтернет"
+    ],
+    "title": "Інтернет",
+    "category": "bonus",
+    "type": "message",
+    "message": "Якщо ти це читаєш, значить, Wi-Fi сьогодні на твоєму боці."
+  },
+  {
+    "date": "",
+    "keys": [
+      "деально",
+      "ідеально"
+    ],
+    "title": "Ідеально",
+    "category": "bonus",
+    "type": "message",
+    "message": "Переробити ще раз? Звичайно. Я ж перфекціоніст."
+  },
+  {
+    "date": "",
+    "keys": [
+      "чай"
+    ],
+    "title": "Чай",
+    "category": "bonus",
+    "type": "message",
+    "message": "Кава дає енергію. Чай дає надію. А дедлайн не дає спокою."
+  },
+  {
+    "date": "",
+    "keys": [
+      "світло"
+    ],
+    "title": "Світло",
+    "category": "bonus",
+    "type": "scene",
+    "message": "Керуй настільною лампою. Енергоощадний режим — за бажанням.",
+    "scene": "lamp"
+  },
+  {
+    "date": "",
+    "keys": [
+      "сніг"
+    ],
+    "title": "Сніг",
+    "category": "winter",
+    "type": "scene",
+    "message": "На екрані починається снігопад.",
+    "scene": "snow"
+  },
+  {
+    "date": "",
+    "keys": [
+      "магія"
+    ],
+    "title": "Магія",
+    "category": "bonus",
+    "type": "scene",
+    "message": "Трохи магії нікому не завадить.",
+    "scene": "magic"
+  },
+  {
+    "date": "",
+    "keys": [
+      "сюрприз"
+    ],
+    "title": "Сюрприз",
+    "category": "bonus",
+    "type": "scene",
+    "message": "Тут є одна кнопка. Ти знаєш, що робити.",
+    "scene": "surprise"
+  },
+  {
+    "date": "",
+    "keys": [
+      "ніч"
+    ],
+    "title": "Ніч",
+    "category": "bonus",
+    "type": "scene",
+    "message": "Тихіше. Увімкнено нічний режим.",
+    "scene": "night"
+  },
+  {
+    "date": "",
+    "keys": [
+      "біткойн"
+    ],
+    "title": "Біткойн",
+    "category": "bonus",
+    "type": "message",
+    "message": "Якби ти купив Bitcoin у 2010 році, зараз би не шукав пасхалки."
+  },
+  {
+    "date": "",
+    "keys": [
+      "секрет"
+    ],
+    "title": "Секрет",
+    "category": "bonus",
+    "type": "message",
+    "message": "Ти знайшов секрет. Тепер зроби вигляд, що так і було задумано."
+  },
+  {
+    "date": "",
+    "keys": [
+      "кінець"
+    ],
+    "title": "Кінець",
+    "category": "bonus",
+    "type": "message",
+    "message": "Ти дійшов до кінця списку. А тепер повернися на початок. Можливо, там щось змінилося."
+  },
+  {
+    "date": "",
+    "keys": [
+      "ДТЕК"
+    ],
+    "title": "ДТЕК",
+    "category": "bonus",
+    "type": "scene",
+    "message": "Енергетичний бонус: перемикай лампу.",
+    "scene": "lamp"
+  },
+  {
+    "date": "",
+    "keys": [
+      "2016"
+    ],
+    "title": "2016",
+    "category": "bonus",
+    "type": "link",
+    "message": "Портал ностальгії за 2016 роком.",
+    "url": "https://www.youtube.com/results?search_query=2016+nostalgia"
+  },
+  {
+    "date": "",
+    "keys": [
+      "2007"
+    ],
+    "title": "2007",
+    "category": "bonus",
+    "type": "link",
+    "message": "Портал ностальгії за 2007 роком.",
+    "url": "https://www.youtube.com/results?search_query=2007+nostalgia"
+  },
+  {
+    "date": "",
+    "keys": [
+      "Windows"
+    ],
+    "title": "Windows",
+    "category": "bonus",
+    "type": "scene",
+    "message": "Ласкаво просимо на робочий стіл Windows XP.",
+    "scene": "xp"
+  },
+  {
+    "date": "",
+    "keys": [
+      "Nokia"
+    ],
+    "title": "Nokia 3310",
+    "category": "bonus",
+    "type": "scene",
+    "message": "Він переживе нас усіх.",
+    "scene": "nokia"
+  },
+  {
+    "date": "",
+    "keys": [
+      "Google"
+    ],
+    "title": "Google",
+    "category": "bonus",
+    "type": "link",
+    "message": "Відкриваю Google у новій вкладці.",
+    "url": "https://www.google.com/"
+  },
+  {
+    "date": "",
+    "keys": [
+      "YouTube"
+    ],
+    "title": "YouTube",
+    "category": "bonus",
+    "type": "link",
+    "message": "Відкриваю YouTube у новій вкладці.",
+    "url": "https://www.youtube.com/"
+  },
+  {
+    "date": "",
+    "keys": [
+      "Wikipedia"
+    ],
+    "title": "Wikipedia",
+    "category": "bonus",
+    "type": "message",
+    "message": "Енциклопедія, у якій можна загубитися на три години."
+  },
+  {
+    "date": "",
+    "keys": [
+      "канікули"
+    ],
+    "title": "Канікули",
+    "category": "bonus",
+    "type": "message",
+    "message": "Режим навчання вимкнено. Режим щастя активовано."
+  },
+  {
+    "date": "",
+    "keys": [
+      "екзамен"
+    ],
+    "title": "Екзамен",
+    "category": "bonus",
+    "type": "message",
+    "message": "Я вивчив усе. Але питання чомусь інші."
+  },
+  {
+    "date": "",
+    "keys": [
+      "студент"
+    ],
+    "title": "Студент",
+    "category": "bonus",
+    "type": "message",
+    "message": "Мій головний талант — здавати роботу за п'ять хвилин до дедлайну."
+  },
+  {
+    "date": "",
+    "keys": [
+      "викладач"
+    ],
+    "title": "Викладач",
+    "category": "bonus",
+    "type": "message",
+    "message": "Ваше завдання перевіряється... Уже третій робочий день."
+  },
+  {
+    "date": "",
+    "keys": [
+      "11:11"
+    ],
+    "title": "11:11",
+    "category": "bonus",
+    "type": "message",
+    "message": "Загадай бажання. Не забудь повірити, що воно здійсниться. ✨"
+  },
+  {
+    "date": "",
+    "keys": [
+      "12.12"
+    ],
+    "title": "12.12 — You are the best",
+    "category": "bonus",
+    "type": "message",
+    "message": "Ікона. You're the best! ⭐"
+  },
+  {
+    "date": "",
+    "keys": [
+      "23.23"
+    ],
+    "title": "23.23 — дзеркальний час",
+    "category": "bonus",
+    "type": "message",
+    "message": "Це фішка SDFYF. Ви його що, знаєте?"
+  },
+  {
+    "date": "",
+    "keys": [
+      "18.18"
+    ],
+    "title": "18.18",
+    "category": "bonus",
+    "type": "link",
+    "message": "Секретний музичний сигнал.",
+    "url": "https://music.youtube.com/watch?v=nYvGBTokKRs&si=LnWA89fQZS6DQCRT&drli=1"
+  },
+  {
+    "date": "",
+    "keys": [
+      "123456"
+    ],
+    "title": "123456",
+    "category": "bonus",
+    "type": "message",
+    "message": "Це пароль? Сподіваюся, ні."
+  },
+  {
+    "date": "",
+    "keys": [
+      "пончик"
+    ],
+    "title": "Пончик",
+    "category": "bonus",
+    "type": "scene",
+    "message": "Калорії сьогодні не рахуються.",
+    "scene": "donut"
+  },
+  {
+    "date": "",
+    "keys": [
+      "нмт"
+    ],
+    "title": "НМТ",
+    "category": "bonus",
+    "type": "link",
+    "message": "Точка входу до навчальних матеріалів.",
+    "url": "https://zno.osvita.ua/"
+  },
+  {
+    "date": "",
+    "keys": [
+      "сесія"
+    ],
+    "title": "Сесія",
+    "category": "bonus",
+    "type": "message",
+    "message": "Бог в поміч! 🙏"
+  },
+  {
+    "date": "",
+    "keys": [
+      "23.09"
+    ],
+    "title": "23.09",
+    "category": "bonus",
+    "type": "link",
+    "message": "Ще один музичний сигнал у базі.",
+    "url": "https://music.youtube.com/watch?v=bESGLojNYSo&si=Op2MFeFQPp5wm-aZ&drli=1"
+  },
+  {
+    "date": "",
+    "keys": [
+      "ЧП"
+    ],
+    "title": "ЧП",
+    "category": "bonus",
+    "type": "link",
+    "message": "Таємний архів DuckTales / Darkwing Duck.",
+    "url": "https://www.scribd.com/document/823800113/Disney-s-Darkwing-Duck-Disney-DuckTales-Dangerous-Currency-Spector-Warren-Brill-Ian-Silvani-James-Ill-Massaroli-2011-Los-Angeles?language_settings_changed=English"
+  },
+  {
+    "date": "",
+    "keys": [
+      "01.09"
+    ],
+    "title": "01.09",
+    "category": "bonus",
+    "type": "scene",
+    "message": "Перший дзвоник. Новий рівень завантажено.",
+    "scene": "school"
+  },
+  {
+    "date": "",
+    "keys": [
+      "хуртовина"
+    ],
+    "title": "Хуртовина",
+    "category": "winter",
+    "type": "message",
+    "message": "Зима вирішила показати характер."
+  },
+  {
+    "date": "",
+    "keys": [
+      "мороз"
+    ],
+    "title": "Мороз",
+    "category": "winter",
+    "type": "message",
+    "message": "Температура за вікном: мінус. Бажання виходити: нуль."
+  },
+  {
+    "date": "",
+    "keys": [
+      "сніговик"
+    ],
+    "title": "Сніговик",
+    "category": "winter",
+    "type": "link",
+    "message": "Він не боїться холоду. Він із нього складається.",
+    "url": "https://music.youtube.com/watch?v=ZSRzCbpIxZo&si=aGDMcv0hgcz5HcPA&drli=1"
+  },
+  {
+    "date": "",
+    "keys": [
+      "сніжинка"
+    ],
+    "title": "Сніжинка",
+    "category": "winter",
+    "type": "message",
+    "message": "Жодна сніжинка не повторюється. Як і твої бажання."
+  },
+  {
+    "date": "",
+    "keys": [
+      "заметіль"
+    ],
+    "title": "Заметіль",
+    "category": "winter",
+    "type": "scene",
+    "message": "Звучить сильний зимовий вітер. Увімкни звук, якщо наважишся.",
+    "scene": "wind"
+  },
+  {
+    "date": "",
+    "keys": [
+      "щедрівка"
+    ],
+    "title": "Щедрівка",
+    "category": "winter",
+    "type": "link",
+    "message": "Нехай щедрий вечір принесе добрі новини.",
+    "url": "https://music.youtube.com/watch?v=Oro15Areqqk&si=n-2ynWJxsrLQTwnE&drli=1"
+  },
+  {
+    "date": "",
+    "keys": [
+      "Миколай"
+    ],
+    "title": "Миколай",
+    "category": "winter",
+    "type": "message",
+    "message": "Ти добре поводився цього року?"
+  },
+  {
+    "date": "",
+    "keys": [
+      "ялинка"
+    ],
+    "title": "Ялинка",
+    "category": "winter",
+    "type": "message",
+    "message": "Головна зірка грудня. Ти залишив привітання на сайті? 🎄"
+  },
+  {
+    "date": "",
+    "keys": [
+      "мандарин"
+    ],
+    "title": "Мандарин",
+    "category": "winter",
+    "type": "message",
+    "message": "Офіційний аромат Нового року. Підтверджено Томом Фордом."
+  },
+  {
+    "date": "",
+    "keys": [
+      "шампанське"
+    ],
+    "title": "Шампанське",
+    "category": "winter",
+    "type": "message",
+    "message": "За нові починання та здійснення бажань!"
+  },
+  {
+    "date": "",
+    "keys": [
+      "Добрий вечір тобі"
+    ],
+    "title": "Добрий вечір тобі",
+    "category": "winter",
+    "type": "link",
+    "message": "Нехай лунає добра українська щедрівка.",
+    "url": "https://music.youtube.com/watch?v=MwNOnNcTeeM&si=A-oBClen9LKzQhQh&drli=1"
+  },
+  {
+    "date": "",
+    "keys": [
+      "23:59"
+    ],
+    "title": "23:59",
+    "category": "winter",
+    "type": "message",
+    "message": "Ще одна хвилина — і почнеться нова історія."
+  },
+  {
+    "date": "",
+    "keys": [
+      "67"
+    ],
+    "title": "67",
+    "category": "bonus",
+    "type": "message",
+    "message": "СІІІІІІІІІІііііііііііііііііііііііііііііііііііііііііііііііііііііііііііііііііііііііііііііііііі СЕееееееееевеееееееен!"
+  },
+  {
+    "date": "",
+    "keys": [
+      "Морозиво"
+    ],
+    "title": "Морозиво",
+    "category": "winter",
+    "type": "message",
+    "message": "Навіть узимку є люди, які не відмовляться від морозива. Наприклад, я."
+  },
+  {
+    "date": "",
+    "keys": [
+      "love"
+    ],
+    "title": "Love",
+    "category": "bonus",
+    "type": "link",
+    "message": "Трохи любові у вигляді музики.",
+    "url": "https://music.youtube.com/watch?v=CkfU3MXU1OU&si=ApKRWj3NP4tNcOv6&drli=1"
+  }
+];
+
+    const YOUTUBE_LINKS = [
+      { label: 'Wham! — Last Christmas', query: 'Wham Last Christmas official music video' },
+      { label: 'Mariah Carey — All I Want for Christmas Is You', query: 'Mariah Carey All I Want for Christmas Is You official' },
+      { label: 'Carol of the Bells — Pentatonix', query: 'Pentatonix Carol of the Bells official' },
+      { label: 'Jingle Bell Rock', query: 'Bobby Helms Jingle Bell Rock official audio' },
+      { label: 'Christmas Cat Meme', query: 'funny Christmas cat meme' },
+      { label: 'Новорічні меми — добірка', query: 'новорічні меми різдво' }
+    ];
+
+    const screen = document.getElementById('screen');
+    const screenUI = document.getElementById('screenUI');
+    const offGlow = document.getElementById('offGlow');
+    const powerButton = document.getElementById('powerButton');
+    const powerLed = document.getElementById('powerLed');
+    const hddLed = document.getElementById('hddLed');
+    const monitorLed = document.getElementById('monitorLed');
+    const snowLayer = document.getElementById('snowLayer');
+
+    const game = {
+      powered: false,
+      state: 'off',
+      found: new Set(),
+      bonusFound: new Set(),
+      history: [],
+      audioContext: null,
+      audioNodes: [],
+      bootTimer: null,
+      hddTimer: null,
+      currentPopup: null,
+      pendingPopup: null
+    };
+
+    // Лічильник рахує ВИКЛЮЧНО категорію winter. Усі інші ключі — бонуси.
+    function winterEggs() { return EASTER_EGGS.filter(egg => egg.category === 'winter'); }
+    function progressText() {
+      const winter = winterEggs();
+      const foundCount = winter.filter(egg => game.found.has(egg)).length;
+      return `Знайдено: ${foundCount}/${winter.length}`;
+    }
+    function normalizeKey(value) {
+      return String(value).normalize('NFKC').toLocaleLowerCase('uk-UA').trim().replace(/\s+/g, ' ');
+    }
+    function findEgg(value) {
+      const key = normalizeKey(value);
+      return EASTER_EGGS.find(egg => {
+        const candidates = [...(egg.keys || []), ...(egg.date ? [egg.date] : [])];
+        return candidates.some(candidate => normalizeKey(candidate) === key);
+      });
+    }
+
+    // Легкий декоративний сніг у кімнаті.
+    for (let i = 0; i < 34; i++) {
+      const flake = document.createElement('i');
+      flake.className = 'snowflake';
+      flake.style.left = `${Math.random() * 100}%`;
+      flake.style.animationDuration = `${9 + Math.random() * 16}s`;
+      flake.style.animationDelay = `${-Math.random() * 22}s`;
+      flake.style.opacity = `${.18 + Math.random() * .42}`;
+      flake.style.transform = `scale(${.55 + Math.random() * 1.2})`;
+      snowLayer.appendChild(flake);
+    }
+
+    function setPower(on) {
+      game.powered = on;
+      powerLed.classList.toggle('power-on', on);
+      monitorLed.classList.toggle('active', on);
+      screen.classList.toggle('screen-powered', on);
+      offGlow.style.opacity = on ? '0' : '1';
+      screenUI.classList.toggle('visible', on);
+      powerButton.classList.toggle('pressed', on);
+      powerButton.setAttribute('aria-label', on ? 'Вимкнути комп’ютер' : 'Увімкнути комп’ютер');
+    }
+
+    function startComputer() {
+      if (game.powered) {
+        shutdownComputer();
+        return;
+      }
+      clearTimeout(game.bootTimer);
+      game.found.clear();
+      game.bonusFound.clear();
+      stopAmbientAudio();
+      game.history = [];
+      game.state = 'boot';
+      setPower(true);
+      renderBoot();
+    }
+
+    function shutdownComputer() {
+      game.state = 'shutdown';
+      stopAmbientAudio();
+      clearTimeout(game.bootTimer);
+      clearInterval(game.hddTimer);
+      screenUI.innerHTML = '';
+      screenUI.classList.remove('visible');
+      offGlow.style.opacity = '1';
+      offGlow.textContent = 'SYSTEM HALTED';
+      powerButton.classList.remove('pressed');
+      hddLed.classList.remove('hdd-on');
+      setTimeout(() => {
+        setPower(false);
+        offGlow.textContent = 'NO SIGNAL';
+        game.state = 'off';
+      }, 650);
+    }
+
+    function renderBoot() {
+      screenUI.innerHTML = `
+        <div class="screen-topline"><span>BDPU-BIOS SYSTEM CONFIGURATION</span><span class="right">VER. 20.26</span></div>
+        <div class="screen-body" id="bootBody">
+          <div class="bios-title">BDPU-BIOS v20.26<br />Christmas Edition</div>
+          <div class="bios-rule">(C) 1998-2026 BDPU SYSTEMS</div>
+          <div class="bios-rule">-----------------------------------</div>
+          <div id="bootLines"></div>
+          <div class="bios-progress"><span id="bootProgress"></span></div>
+          <p class="dim" id="bootStatus">Ініціалізація різдвяного режиму...</p>
+        </div>
+        <div class="screen-footer"><span>MEMORY TEST: 640K OK</span><span>PRESS DEL TO ENTER SETUP</span></div>`;
+      screenUI.classList.add('visible');
+      const bootLines = document.getElementById('bootLines');
+      const progress = document.getElementById('bootProgress');
+      const status = document.getElementById('bootStatus');
+      const lines = [
+        'CPU: INTEL 486 DX2 / 66 MHz ........ OK',
+        'CHECKING RAM ........................ OK',
+        'DETECTING PRIMARY MASTER ... BDPU_HDD',
+        'DETECTING SECONDARY SLAVE ... CD-ROM',
+        'LOADING WINTER DRIVERS ............. OK',
+        'MOUNTING /DEV/CHRISTMAS ............ OK',
+        'STARTING EASTER-EGG DATABASE ... READY'
+      ];
+      let index = 0;
+      powerLed.classList.add('power-on');
+      hddLed.classList.add('hdd-on');
+      game.hddTimer = setInterval(() => hddLed.classList.toggle('hdd-on'), 280);
+      const addNext = () => {
+        if (game.state !== 'boot') return;
+        if (index < lines.length) {
+          const p = document.createElement('p');
+          p.className = 'bios-rule';
+          p.textContent = lines[index];
+          bootLines.appendChild(p);
+          index++;
+          progress.style.width = `${Math.round(index / lines.length * 100)}%`;
+          game.bootTimer = setTimeout(addNext, 320);
+        } else {
+          clearInterval(game.hddTimer);
+          hddLed.classList.remove('hdd-on');
+          status.textContent = 'BOOT COMPLETE — WELCOME TO BDPU';
+          status.className = 'success';
+          game.bootTimer = setTimeout(renderLogin, 850);
+        }
+      };
+      game.bootTimer = setTimeout(addNext, 450);
+    }
+
+    function renderLogin() {
+      if (!game.powered) return;
+      game.state = 'login';
+      screenUI.innerHTML = `
+        <div class="screen-topline"><span>BDPU-BIOS v20.26</span><span class="right">SECURE LOGIN</span></div>
+        <div class="screen-body" style="display:flex;align-items:center;justify-content:center;">
+          <form class="auth-panel" id="loginForm">
+            <h2>ВХІД ДО СИСТЕМИ</h2>
+            <p class="bright">Різдвяний архів БДПУ очікує на вас.</p>
+            <p class="dim">Для продовження введіть код доступу.</p>
+            <label class="auth-label" for="passwordInput">PASSWORD:</label>
+            <input class="terminal-input" id="passwordInput" type="password" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="_ _ _ _" autofocus />
+            <div class="auth-actions"><button class="screen-button" type="submit">[ УВІЙТИ ]</button><span class="dim" id="loginMessage">ACCESS LEVEL: GUEST</span></div>
+          </form>
+        </div>
+        <div class="screen-footer"><span>HINT: CHECK THE MONITOR</span><span>ENCRYPTION: NONE :)</span></div>`;
+      const form = document.getElementById('loginForm');
+      const input = document.getElementById('passwordInput');
+      form.addEventListener('submit', event => {
+        event.preventDefault();
+        if (input.value.trim() === '1872') {
+          game.state = 'terminal';
+          addHistory('ACCESS GRANTED. Вітаємо в архіві, мандрівнику!', 'success');
+          renderTerminal();
+        } else {
+          document.getElementById('loginMessage').textContent = 'ACCESS DENIED — СПРОБУЙ ЩЕ';
+          document.getElementById('loginMessage').className = 'error';
+          input.value = '';
+          input.focus();
+        }
+      });
+      setTimeout(() => input.focus(), 50);
+    }
+
+    function addHistory(text, className = '') {
+      game.history.push({ text, className });
+      if (game.history.length > 75) game.history.shift();
+    }
+
+    function renderTerminal() {
+      if (!game.powered) return;
+      stopAmbientAudio();
+      game.state = 'terminal';
+      screenUI.innerHTML = `
+        <div class="screen-topline"><span>BDPU://XMAS_ARCHIVE</span><span class="right progress-label" id="progressLabel">${progressText()}</span></div>
+        <div class="screen-body" id="terminalBody"><div class="terminal-history" id="terminalHistory"></div></div>
+        <form class="terminal-form" id="terminalForm">
+          <span class="prompt-label">G:\\XMAS&gt;</span>
+          <input class="terminal-input" id="dateInput" type="text" inputmode="text" maxlength="44" autocomplete="off" placeholder="ДД.ММ або ключове слово" aria-label="Введіть дату або ключове слово" />
+          <button class="screen-button" type="submit">ENTER</button>
+        </form>
+        <div class="screen-footer"><span>HELP · DATES · CLEAR</span><span>BDPU OS · 2026</span></div>`;
+      const history = document.getElementById('terminalHistory');
+      game.history.forEach(item => {
+        const line = document.createElement(item.className === 'art' ? 'pre' : 'p');
+        line.className = `history-line ${item.className || ''}`;
+        line.textContent = item.text;
+        history.appendChild(line);
+      });
+      const body = document.getElementById('terminalBody');
+      body.scrollTop = body.scrollHeight;
+      const form = document.getElementById('terminalForm');
+      const input = document.getElementById('dateInput');
+      form.addEventListener('submit', event => {
+        event.preventDefault();
+        processCommand(input.value);
+        input.value = '';
+        if (game.state === 'terminal') input.focus();
+      });
+      setTimeout(() => input.focus(), 40);
+    }
+
+    function updateProgress() {
+      const progress = document.getElementById('progressLabel');
+      if (progress) progress.textContent = progressText();
+    }
+
+    function processCommand(raw) {
+      const value = String(raw || '').trim();
+      if (!value) return;
+      addHistory(`G:\\XMAS> ${value}`, 'prompt');
+      const command = normalizeKey(value);
+      if (command === 'help' || command === '?') {
+        addHistory('Вводь дату ДД.ММ або ключове слово: наприклад, сніг, ABBA, Windows, котик.', 'success');
+        addHistory('Зимові знахідки збільшують лічильник. Усі інші ключі — бонуси й на прогрес не впливають.');
+        addHistory('Команди: HELP, DATES, CLEAR, ABOUT.');
+      } else if (command === 'dates' || command === 'keys') {
+        addHistory(`Зимовий індекс: ${winterEggs().length} понять. Бонусні ключі не входять до цього лічильника.`, 'dim');
+        addHistory('Підказка: спробуй назви свят, зими, музики, сезонів, старих технологій та студентського життя.');
+      } else if (command === 'about') {
+        addHistory('BDPU-BIOS v20.26 Christmas Edition — зимовий архів і бонусна колекція. Знайди зимові поняття та досліджуй секрети.', 'success');
+      } else if (command === 'clear') {
+        game.history = [];
+      } else {
+        const match = findEgg(value);
+        if (!match) {
+          addHistory(`Сигнал «${value}» не знайдено. Спробуй HELP або інше ключове слово.`, 'warning');
+        } else if (game.found.has(match) || game.bonusFound.has(match)) {
+          addHistory(`Запис «${match.title}» уже відкрито. Шукай далі!`, 'warning');
+        } else {
+          if (match.category === 'winter') {
+            game.found.add(match);
+            addHistory(`❄ ЗИМОВУ ПАСХАЛКУ ЗНАЙДЕНО: ${match.title.toUpperCase()} ❄`, 'success');
+            updateProgress();
+            if (game.found.size === winterEggs().length) {
+              addHistory('*** УСІ ЗИМОВІ ПАСХАЛКИ ЗНАЙДЕНО! ТИ РОЗБЛОКУВАВ РІЗДВЯНИЙ РЕЖИМ! ***', 'success');
+            }
+          } else {
+            game.bonusFound.add(match);
+            addHistory(`✦ БОНУС ЗНАЙДЕНО: ${match.title.toUpperCase()} — лічильник зимових знахідок не змінюється.`, 'bright');
+          }
+          triggerEgg(match);
+        }
+      }
+      if (game.state === 'terminal') {
+        renderTerminal();
+        if (game.pendingPopup) {
+          const pending = game.pendingPopup;
+          game.pendingPopup = null;
+          showRetroPopup(pending.title, pending.message);
+        }
+      }
+    }
+
+    function triggerEgg(egg) {
+      if (egg.type === 'ascii') {
+        addHistory(egg.art || '', 'art');
+        addHistory(egg.message, 'success');
+      } else if (egg.type === 'popup' || egg.type === 'message') {
+        game.pendingPopup = { title: egg.popupTitle || `BDPU Archive — ${egg.title}`, message: egg.message };
+      } else if (egg.type === 'web') {
+        addHistory(egg.message, 'success');
+        renderWebPage(egg.title);
+      } else if (egg.type === 'link') {
+        renderLinkPage(egg);
+      } else if (egg.type === 'scene') {
+        renderSpecialScene(egg);
+      }
+    }
+
+    function renderLinkPage(egg) {
+      game.state = 'link';
+      screenUI.innerHTML = `
+        <div class="screen-topline"><span>BDPU://BONUS_LINK</span><span class="right">EXTERNAL PORTAL</span></div>
+        <div class="screen-body scene-body"><section class="link-card">
+          <div class="link-orbit">↗</div><h2>${escapeHTML(egg.title)}</h2>
+          <p>${escapeHTML(egg.message || 'Зовнішнє посилання знайдено.')}</p>
+          <a class="screen-button link-open" href="${escapeHTML(egg.url)}" target="_blank" rel="noopener noreferrer">ВІДКРИТИ ПОСИЛАННЯ ↗</a>
+          <p class="link-address">${escapeHTML(egg.url)}</p>
+        </section></div>
+        <div class="screen-footer"><span>OPEN IN NEW TAB</span><button class="screen-button" id="linkBack" type="button">← ДО ТЕРМІНАЛУ</button></div>`;
+      document.getElementById('linkBack').addEventListener('click', renderTerminal);
+    }
+
+    function sceneMarkup(egg) {
+      switch (egg.scene) {
+        case 'mermaid': return `<div class="art-underwater"><div class="underwater-rays"></div><div class="underwater-bubbles">○　°　○　　°　○</div><div class="underwater-castle">♜　♜　♜</div><div class="mermaid">🧜‍♀️</div><div class="sea-floor">✦　珊瑚　✦　𓇼　✦</div></div>`;
+        case 'xp': return `<div class="xp-desktop"><div class="xp-icons"><span>🖥️<small>Мій комп'ютер</small></span><span>🗑️<small>Кошик</small></span><span>🌐<small>Internet</small></span></div><div class="xp-logo">Microsoft <b>Windows</b> XP</div><div class="xp-taskbar"><b>⊞ start</b><span>BDPU retro desktop</span><span>12:00</span></div></div>`;
+        case 'spring': return `<div class="spring-scene"><div class="sun-disc"></div><div class="snowdrops">🌱　🌼　🌱　🌼　🌱</div><div class="spring-hills"></div><div class="spring-progress">ЗАВАНТАЖЕННЯ ВЕСНИ: 37%</div></div>`;
+        case 'rain': return `<div class="rain-scene interactive-scene" id="rainScene"><div class="rain-cloud">☁️　☁️</div><div class="rain-ground">⌁　⌁　⌁　⌁　⌁</div><div class="rain-hint">НАТИСНИ БУДЬ-ДЕ, ЩОБ СТВОРИТИ КРАПЛІ</div></div>`;
+        case 'lilac': return `<div class="lilac-scene"><div class="lilac-sun">☀</div><div class="lilac-bloom">✿ ❀ ✿<br/>❀ ✿ ❀<br/>✿ ❀ ✿</div><div class="lilac-caption">MAY · SPRING MEMORY</div></div>`;
+        case 'beach': return `<div class="beach-scene"><div class="beach-sun">☀</div><div class="beach-palm">🌴</div><div class="beach-sea">〰　〰　〰　〰</div><div class="beach-sand">🏖️　🐚　☀</div></div>`;
+        case 'sunset': return `<div class="sunset-scene"><div class="sunset-sun"></div><div class="sunset-horizon"></div><div class="sunset-caption">LAST DAYS OF SUMMER</div></div>`;
+        case 'cat': return `<div class="image-scene"><img class="scene-img" src="https://cataas.com/cat?width=680&height=420" alt="Випадковий кіт"/><div class="image-fallback">🐈</div></div>`;
+        case 'sadcat': return `<div class="image-scene"><img class="scene-img" src="https://cataas.com/cat/sad?width=680&height=420" alt="Сумний котик"/><div class="image-fallback">😿</div></div>`;
+        case 'bed': return `<div class="bed-scene"><div class="bed-moon">☾</div><div class="bed-stars">✦　·　✧　　·　✦</div><div class="pillow">Z z z</div><div class="blanket">　　ЩЕ 5 ХВИЛИН　　</div></div>`;
+        case 'lamp': return `<div class="lamp-scene"><div class="lamp-glow glow-is-on" id="lampGlow"></div><div class="desk-lamp lamp-is-on" id="deskLamp"><span class="lamp-shade"></span><span class="lamp-neck"></span><span class="lamp-base"></span></div><div class="lamp-status" id="lampStatus">ЛАМПА УВІМКНЕНА</div><button class="screen-button" id="lampToggle" type="button">ВИМКНУТИ СВІТЛО</button></div>`;
+        case 'snow': return `<div class="snow-scene"><div class="snow-message">❄　❄　❄<br/>LET IT SNOW<br/>❄　❄　❄</div><div class="scene-snow" id="sceneSnow"></div></div>`;
+        case 'magic': return `<div class="magic-scene"><div class="magic-confetti" id="magicConfetti"></div><img class="magic-img" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSI-R1dL-yPLPm1RAvMbaDANmJGcXwN7wtghK6jbhUjyi56D8hlM7NFdkY&s=10" alt="Магіка де Спел"/><div class="magic-caption">A LITTLE BIT OF MAGIC ✨</div></div>`;
+        case 'surprise': return `<div class="surprise-scene"><div class="surprise-icon">⚠</div><button class="screen-button" id="surpriseButton" type="button">НЕ НАТИСКАЙ</button><p class="surprise-result" id="surpriseResult">Серйозно. Не натискай.</p></div>`;
+        case 'night': return `<div class="night-scene"><div class="night-moon">☾</div><div class="night-stars">✦　·　✧　　✦　·　✦　　✧　·　✦</div><div class="night-caption">NIGHT MODE ENABLED</div></div>`;
+        case 'nokia': return `<div class="nokia-scene"><div class="nokia-phone"><div class="nokia-screen">NOKIA<br/><small>Connecting people</small></div><div class="nokia-pad">●<br/>▲ ▼</div><div class="nokia-keys">▦ ▦ ▦</div></div><div class="nokia-caption">3310 · LEGENDARY DURABILITY</div></div>`;
+        case 'donut': return `<div class="image-scene donut-scene"><img class="scene-img" src="https://images.unsplash.com/photo-1551024601-bec78aea704b?auto=format&fit=crop&w=700&q=80" alt="Апетитний пончик"/><div class="image-fallback">🍩</div></div>`;
+        case 'school': return `<div class="image-scene"><img class="scene-img" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTjj0Kd20bOAcouNMZXNwlWHkD0NxYJnOnlT2_VU0YmBRH4R1Snc7t7XHA&s=1" alt="Перший день навчання"/><div class="image-fallback">🎒📚</div></div>`;
+        case 'wind': return `<div class="wind-scene"><div class="wind-snow">❄　　　✦　　　❄<br/>〰〰〰〰〰〰〰</div><div class="wind-caption">WINTER WIND SIMULATOR</div><button class="screen-button" id="audioToggle" type="button">УВІМКНУТИ ВІТЕР</button></div>`;
+        default: return `<div class="default-scene">✦ ${escapeHTML(egg.title)} ✦</div>`;
+      }
+    }
+
+    function renderSpecialScene(egg) {
+      game.state = 'scene';
+      stopAmbientAudio();
+      const audioModes = { mermaid: 'ocean', beach: 'ocean', lilac: 'ambient', wind: 'wind' };
+      const audioMode = audioModes[egg.scene] || '';
+      const audioButton = audioMode && egg.scene !== 'wind'
+        ? `<button class="screen-button" id="audioToggle" type="button">▶ УВІМКНУТИ ЗВУК</button>` : '';
+      screenUI.innerHTML = `
+        <div class="screen-topline"><span>BDPU://SECRET_SCENE</span><span class="right">BONUS MODE</span></div>
+        <div class="screen-body scene-body"><section class="scene-view scene-${escapeHTML(egg.scene)}">
+          <h2>${escapeHTML(egg.title)}</h2>
+          <div class="scene-art">${sceneMarkup(egg)}</div>
+          <p class="scene-copy">${escapeHTML(egg.message || '')}</p>
+          <div class="scene-controls">${audioButton}</div>
+        </section></div>
+        <div class="screen-footer"><span>SECRET SCENE LOADED</span><button class="screen-button" id="sceneBack" type="button">← ДО ТЕРМІНАЛУ</button></div>`;
+      document.getElementById('sceneBack').addEventListener('click', renderTerminal);
+      const audioButtonEl = document.getElementById('audioToggle');
+      if (audioButtonEl) audioButtonEl.addEventListener('click', () => {
+        if (game.audioContext) { stopAmbientAudio(); audioButtonEl.textContent = audioMode === 'wind' ? 'УВІМКНУТИ ВІТЕР' : '▶ УВІМКНУТИ ЗВУК'; }
+        else { startAmbientAudio(audioMode); audioButtonEl.textContent = '■ ВИМКНУТИ ЗВУК'; }
+      });
+      const lampToggle = document.getElementById('lampToggle');
+      if (lampToggle) lampToggle.addEventListener('click', () => {
+        const lamp = document.getElementById('deskLamp');
+        const glow = document.getElementById('lampGlow');
+        const status = document.getElementById('lampStatus');
+        const isOn = lamp.classList.toggle('lamp-is-on');
+        glow.classList.toggle('glow-is-on', isOn);
+        status.textContent = isOn ? 'ЛАМПА УВІМКНЕНА' : 'ЛАМПА ВИМКНЕНА';
+        lampToggle.textContent = isOn ? 'ВИМКНУТИ СВІТЛО' : 'УВІМКНУТИ СВІТЛО';
+      });
+      const surpriseButton = document.getElementById('surpriseButton');
+      if (surpriseButton) surpriseButton.addEventListener('click', () => {
+        document.getElementById('surpriseResult').textContent = 'ЩО ТИ ЗРОБИВ ???? Я ж просив, НІІІ!!!!';
+        surpriseButton.textContent = 'Я Ж ПОПЕРЕДЖАВ';
+        surpriseButton.disabled = true;
+      });
+      const rainScene = document.getElementById('rainScene');
+      if (rainScene) rainScene.addEventListener('click', event => {
+        const rect = rainScene.getBoundingClientRect();
+        const drop = document.createElement('i');
+        drop.className = 'rain-drop';
+        drop.style.left = `${event.clientX - rect.left}px`;
+        drop.style.top = `${event.clientY - rect.top}px`;
+        rainScene.appendChild(drop);
+        setTimeout(() => drop.remove(), 1300);
+      });
+      const snow = document.getElementById('sceneSnow');
+      if (snow) for (let i = 0; i < 30; i++) {
+        const flake = document.createElement('i');
+        flake.textContent = '❄';
+        flake.style.left = `${Math.random() * 100}%`;
+        flake.style.animationDuration = `${3 + Math.random() * 5}s`;
+        flake.style.animationDelay = `${-Math.random() * 7}s`;
+        snow.appendChild(flake);
+      }
+      const confetti = document.getElementById('magicConfetti');
+      if (confetti) for (let i = 0; i < 36; i++) {
+        const bit = document.createElement('i');
+        bit.textContent = ['✦', '✧', '★', '❋'][i % 4];
+        bit.style.left = `${Math.random() * 100}%`;
+        bit.style.animationDelay = `${Math.random() * 2}s`;
+        bit.style.animationDuration = `${2 + Math.random() * 3}s`;
+        confetti.appendChild(bit);
+      }
+      screenUI.querySelectorAll('.scene-img').forEach(img => img.addEventListener('error', () => {
+        img.style.display = 'none';
+        const fallback = img.parentElement.querySelector('.image-fallback');
+        if (fallback) fallback.style.display = 'grid';
+      }));
+    }
+
+    // Генеруємо шум океану/вітру без аудіофайлів. Звук запускається лише після кліку.
+    function startAmbientAudio(mode) {
+      stopAmbientAudio();
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return;
+      try {
+        const ctx = new AudioContextClass();
+        const buffer = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+        const channel = buffer.getChannelData(0);
+        for (let i = 0; i < channel.length; i++) channel[i] = (Math.random() * 2 - 1) * 0.55;
+        const source = ctx.createBufferSource();
+        source.buffer = buffer;
+        source.loop = true;
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.value = mode === 'wind' ? 330 : mode === 'ambient' ? 950 : 620;
+        const gain = ctx.createGain();
+        gain.gain.value = mode === 'wind' ? 0.12 : mode === 'ambient' ? 0.035 : 0.085;
+        source.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+        source.start();
+        const lfo = ctx.createOscillator();
+        const lfoGain = ctx.createGain();
+        lfo.frequency.value = mode === 'wind' ? 0.07 : mode === 'ambient' ? 0.22 : 0.12;
+        lfoGain.gain.value = mode === 'ambient' ? 0.012 : 0.055;
+        lfo.connect(lfoGain);
+        lfoGain.connect(gain.gain);
+        lfo.start();
+        game.audioContext = ctx;
+        game.audioNodes = [source, lfo];
+      } catch (error) {
+        addHistory('Аудіопристрій недоступний у цьому браузері.', 'warning');
+      }
+    }
+
+    function stopAmbientAudio() {
+      if (game.audioNodes) game.audioNodes.forEach(node => { try { node.stop(); } catch (_) {} });
+      if (game.audioContext) { try { game.audioContext.close(); } catch (_) {} }
+      game.audioNodes = [];
+      game.audioContext = null;
+    }
+
+    function showRetroPopup(title, message) {
+      const popup = document.createElement('div');
+      popup.className = 'retro-window';
+      popup.innerHTML = `
+        <div class="retro-titlebar"><span></span><button class="retro-close" type="button" aria-label="Закрити">×</button></div>
+        <div class="retro-content"><div class="retro-icon">✦</div><div class="retro-message"></div></div>
+        <div class="retro-actions"><button class="retro-ok" type="button">OK</button></div>`;
+      popup.querySelector('.retro-titlebar span').textContent = title;
+      popup.querySelector('.retro-message').textContent = message;
+      const close = () => popup.remove();
+      popup.querySelector('.retro-close').addEventListener('click', close);
+      popup.querySelector('.retro-ok').addEventListener('click', close);
+      screenUI.appendChild(popup);
+    }
+
+    function renderWebPage(title) {
+      game.state = 'web';
+      const pageLinks = YOUTUBE_LINKS.map(item => {
+        const href = `https://www.youtube.com/results?search_query=${encodeURIComponent(item.query)}`;
+        return `<a href="${href}" target="_blank" rel="noopener noreferrer">▶ ${escapeHTML(item.label)}</a>`;
+      }).join('');
+      screenUI.innerHTML = `
+        <div class="screen-topline"><span>BDPU INTERNET EXPLORER 6.0</span><span class="right">XMAS WEB</span></div>
+        <div class="screen-body">
+          <div class="web-page">
+            <div class="web-address">🌐 <b>http://bdpu.local/</b> christmas/playlist</div>
+            <h2>${escapeHTML(title || 'HOLIDAY WEB ARCHIVE')}</h2>
+            <p class="web-intro">Вітаємо у святковому куточку старого інтернету! Обирай посилання — вони відкриються на YouTube.</p>
+            <div class="web-links">${pageLinks}</div>
+            <p class="dim">Best viewed with 800×600 · 16-bit color · dial-up connection</p>
+            <button class="screen-button web-back" id="backToTerminal" type="button">← НАЗАД ДО ТЕРМІНАЛУ</button>
+          </div>
+        </div>
+        <div class="screen-footer"><span>YOU ARE VISITOR #0001872</span><span>© BDPU XMAS WEBRING</span></div>`;
+      document.getElementById('backToTerminal').addEventListener('click', renderTerminal);
+    }
+
+    function escapeHTML(value) {
+      return String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
+    }
+
+    powerButton.addEventListener('click', startComputer);
+
+    // Гаряча клавіша Escape закриває ретро-вікно або повертає з вебсторінки.
+    document.addEventListener('keydown', event => {
+      if (event.key !== 'Escape' || !game.powered) return;
+      const popup = screenUI.querySelector('.retro-window');
+      if (popup) popup.remove();
+      else if (game.state === 'web' || game.state === 'scene' || game.state === 'link') renderTerminal();
+    });
+  </script>
+</body>
+</html>
